@@ -1,0 +1,56 @@
+name: Build PUSH APP
+
+  on:
+    workflow_dispatch:
+      inputs:
+        output_format:
+          description: 'Output format'
+          required: true
+          default: 'dmg'
+          type: choice
+          options:
+            - app
+            - dmg
+
+  jobs:
+    build:
+      runs-on: macos-14
+
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v4
+
+        - name: Build
+          run: |
+            xcodebuild -project PUSH_APP.xcodeproj \
+              -scheme PUSH_APP \
+              -configuration Release \
+              -derivedDataPath build \                                                                                  
+              CODE_SIGNING_ALLOWED=NO \
+              build                                                                                                     
+                                                            
+        - name: Create App Bundle
+          run: |
+            xcodebuild -exportArchive \
+              -archivePath build/PUSH_APP.xcarchive \
+              -exportPath output \
+              -exportFormat app \
+              CODE_SIGNING_ALLOWED=NO
+
+        - name: Create DMG
+          run: |
+            mkdir -p dmg_temp
+            cp -R output/*.app dmg_temp/
+            hdiutil create -volname "PUSH_APP_v1.0" \
+              -srcfolder dmg_temp \
+              -ov -format ULFO \
+              output/PUSH_APP_v1.0.dmg
+                                                                                                                        
+        - name: Upload Artifacts
+          uses: actions/upload-artifact@v4                                                                              
+          with:                                             
+            name: PUSH_APP_Build
+            path: |
+              output/*.app
+              output/*.dmg
+            retention-days: 7
