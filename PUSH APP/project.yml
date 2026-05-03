@@ -1,0 +1,44 @@
+name: PUSH_APP
+options:
+  bundleIdPrefix: com.pushapp
+  deploymentTarget:
+    macOS: "15.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    COMBINE_HIDPI_IMAGES: YES
+
+targets:
+  PUSH_APP:
+    type: application
+    platform: macOS
+    sources:
+      - path: .
+        excludes:
+          - "**/.DS_Store"
+          - "*.xcodeproj"
+          - "*.yml"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pushapp.macos
+        INFOPLIST_FILE: Resources/Info.plist
+        PRODUCT_NAME: "PUSH APP"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Resources/PUSH_APP.entitlements
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+        CODE_SIGNING_ALLOWED: "NO"
+    entitlements:
+      path: Resources/PUSH_APP.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+        com.apple.security.files.user-selected.read-write: true
